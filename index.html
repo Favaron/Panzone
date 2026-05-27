@@ -276,154 +276,108 @@ td{padding:9px 12px;border-bottom:1px solid #2a2a2a55;vertical-align:middle;}tr:
     <div class="card"><div class="section-title">Vitamine</div><div id="dash-vitamins"></div></div>
     <div class="card"><div class="section-title">Minerali</div><div id="dash-minerals"></div></div>
   </div>
-  <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#0a1628,#0d2040);border-color:#1a3a6a;">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:20px;">&#x1F4A7;</span>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:#4da6ff;">Acqua oggi</div>
-          <div id="dash-water-display" style="font-size:11px;color:var(--text3);margin-top:1px;"></div>
+
+  <!-- LOG SEZIONE UNIFICATA -->
+  <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
+
+    <!-- Data nav -->
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" onclick="shiftDay(-1)">&larr; Ieri</button>
+      <input type="date" id="log-date" style="width:148px;" onchange="renderLog()">
+      <button class="btn btn-ghost btn-sm" onclick="shiftDay(1)">Domani &rarr;</button>
+      <button class="btn btn-accent btn-sm" onclick="setLogToday()" id="btn-today-log">Oggi</button>
+      <span id="log-date-label" style="font-size:12px;color:var(--text2);"></span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:var(--text2);">Profilo:</span>
+        <select id="log-profile-select" onchange="setLogProfile(this.value)" style="width:auto;font-size:12px;padding:4px 8px;border-color:var(--accent);color:var(--accent);font-weight:600;"></select>
+      </div>
+    </div>
+
+    <!-- ACQUA -->
+    <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#0a1628,#0d2040);border-color:#1a3a6a;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">&#x1F4A7;</span>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:#4da6ff;">Acqua</div>
+            <div id="water-display" style="font-size:11px;color:var(--text3);margin-top:1px;"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="alcol-badge" style="display:none;font-size:11px;background:#ff950022;border:1px solid #ff950055;color:var(--orange);border-radius:5px;padding:2px 8px;">&#x1F37B; <span id="alcol-display">0g</span> alcol</span>
         </div>
       </div>
-      <button class="btn btn-sm" style="background:#1a3a6a;color:#4da6ff;font-size:11px;" onclick="showPage('log')">Registra</button>
-    </div>
-    <div style="margin-top:8px;height:4px;background:#0a1a30;border-radius:3px;overflow:hidden;">
-      <div id="dash-water-bar" style="height:100%;background:linear-gradient(90deg,#4da6ff,#14b8a6);border-radius:3px;transition:width .4s;width:0%;"></div>
-    </div>
-  </div>
-  <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
-      <div>
-        <div style="font-size:16px;font-weight:700;">&#x2026; Log del giorno</div>
-        <div id="dash-log-profile-row" style="font-size:11px;color:var(--text2);margin-top:2px;"></div>
+      <!-- Bottoni acqua in griglia fissa 2 righe, sempre tutti visibili -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px;">
+        <button onclick="addWater(0.1,'100ml')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:7px;padding:7px 2px;font-size:12px;cursor:pointer;font-weight:600;text-align:center;">+100ml</button>
+        <button onclick="addWater(0.25,'250ml')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:7px;padding:7px 2px;font-size:12px;cursor:pointer;font-weight:600;text-align:center;">+250ml</button>
+        <button onclick="addWater(0.5,'500ml')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:7px;padding:7px 2px;font-size:12px;cursor:pointer;font-weight:600;text-align:center;">+500ml</button>
+        <button onclick="addWater(0.2,'bicchiere')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:7px;padding:7px 2px;font-size:12px;cursor:pointer;font-weight:600;text-align:center;">+bicc.</button>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:11px;color:var(--text2);">Profilo:</span>
-        <select id="dash-profile-select" onchange="setTodayProfile(this.value)" style="width:auto;font-size:12px;padding:5px 10px;border-color:var(--accent);color:var(--accent);font-weight:600;"></select>
+      <div style="display:grid;grid-template-columns:1fr 44px 44px 44px;gap:5px;margin-bottom:8px;">
+        <input type="number" id="water-custom" placeholder="ml personalizzato" style="font-size:12px;padding:6px 8px;border-color:#1a3a6a;" min="1" step="50">
+        <button onclick="addWaterCustom()" style="background:#1a3a6a;color:#4da6ff;border:none;border-radius:7px;font-size:16px;cursor:pointer;font-weight:700;">+</button>
+        <button onclick="undoWater()" style="background:#1a2000;border:1px solid #332200;color:#ff9500;border-radius:7px;font-size:16px;cursor:pointer;" title="Annulla ultima">&#x21A9;</button>
+        <button onclick="resetWater()" style="background:transparent;border:1px solid var(--border);color:var(--text3);border-radius:7px;font-size:16px;cursor:pointer;" title="Reset">&#x2715;</button>
       </div>
-    </div>
-  <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
-    <button class="btn btn-ghost btn-sm" onclick="shiftDay(-1)">&larr; Ieri</button>
-    <input type="date" id="log-date" style="width:148px;" onchange="renderLog()">
-    <button class="btn btn-ghost btn-sm" onclick="shiftDay(1)">Domani &rarr;</button>
-    <button class="btn btn-accent btn-sm" onclick="setLogToday()" id="btn-today-log">Oggi</button>
-    <span id="log-date-label" style="font-size:12px;color:var(--text2);"></span>
-  </div>
-  <div class="card" style="margin-bottom:14px;position:relative;">
-    <div class="section-title">Aggiungi al log</div>
-
-    <!-- STEP 1: cerca o seleziona -->
-    <div style="margin-bottom:10px;">
-      <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">&#x1F50D; Cerca alimento, bevanda o ricetta</label>
-      <div class="search-wrap">
-        <span class="search-icon">&#x2315;</span>
-        <input type="text" id="log-search" placeholder="Scrivi il nome..." oninput="filterLogSearch()" autocomplete="off">
+      <div id="water-bar-wrap" style="height:4px;background:#0a1a30;border-radius:3px;overflow:hidden;">
+        <div id="water-bar" style="height:100%;background:linear-gradient(90deg,#4da6ff,#14b8a6);border-radius:3px;transition:width .4s;width:0%;"></div>
       </div>
-      <div id="log-search-dropdown" style="display:none;position:absolute;left:20px;right:20px;z-index:50;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);max-height:240px;overflow-y:auto;margin-top:2px;box-shadow:0 8px 32px #000c;"></div>
+      <div id="water-log-list" style="margin-top:6px;font-size:11px;color:var(--text3);"></div>
     </div>
 
-    <!-- oppure menu a tendina -->
-    <div class="page" id="page-log" style="display:none!important;"></div>
-
-<!-- SETTIMANA -->
-h2>Log Giorno</h2><p>Registra cosa hai mangiato</p></div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:11px;color:var(--text2);">Profilo:</span>
-        <select id="log-profile-select" onchange="setLogProfile(this.value)" style="width:auto;font-size:12px;padding:5px 10px;border-color:var(--accent);color:var(--accent);font-weight:600;"></select>
+    <!-- AGGIUNGI AL LOG -->
+    <div class="card" style="margin-bottom:14px;position:relative;">
+      <div class="section-title">Aggiungi al log</div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">&#x1F50D; Cerca alimento, bevanda o ricetta</label>
+        <div class="search-wrap">
+          <span class="search-icon">&#x2315;</span>
+          <input type="text" id="log-search" placeholder="Scrivi il nome..." oninput="filterLogSearch()" autocomplete="off">
+        </div>
+        <div id="log-search-dropdown" style="display:none;position:absolute;left:20px;right:20px;z-index:50;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);max-height:240px;overflow-y:auto;margin-top:2px;box-shadow:0 8px 32px #000c;"></div>
       </div>
-    </div>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
-    <button class="btn btn-ghost btn-sm" onclick="shiftDay(-1)">&larr; Ieri</button>
-    <input type="date" id="log-date" style="width:148px;" onchange="renderLog()">
-    <button class="btn btn-ghost btn-sm" onclick="shiftDay(1)">Domani &rarr;</button>
-    <button class="btn btn-accent btn-sm" onclick="setLogToday()" id="btn-today-log">Oggi</button>
-    <span id="log-date-label" style="font-size:12px;color:var(--text2);"></span>
-  </div>
-  <div class="card" style="margin-bottom:14px;position:relative;">
-    <div class="section-title">Aggiungi al log</div>
-
-    <!-- STEP 1: cerca o seleziona -->
-    <div style="margin-bottom:10px;">
-      <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">&#x1F50D; Cerca alimento, bevanda o ricetta</label>
-      <div class="search-wrap">
-        <span class="search-icon">&#x2315;</span>
-        <input type="text" id="log-search" placeholder="Scrivi il nome..." oninput="filterLogSearch()" autocomplete="off">
-      </div>
-      <div id="log-search-dropdown" style="display:none;position:absolute;left:20px;right:20px;z-index:50;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);max-height:240px;overflow-y:auto;margin-top:2px;box-shadow:0 8px 32px #000c;"></div>
-    </div>
-
-    <!-- oppure menu a tendina -->
-    <div style="margin-bottom:10px;">
-      <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">&#x25BC; Oppure seleziona dal menu</label>
-      <select id="log-food-select" onchange="selectFromDropdown(this.value)">
-        <option value="">— seleziona —</option>
-      </select>
-    </div>
-
-    <!-- selected preview -->
-    <div id="log-selected-preview" style="display:none;background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;color:var(--accent);margin-bottom:10px;font-weight:500;"></div>
-
-    <!-- STEP 2: quantità + pasto + aggiungi -->
-    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:flex-end;">
-      <div>
-        <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;" id="log-qty-label">Quantita' (g)</label>
-        <input type="number" id="log-qty" value="100" min="1">
-      </div>
-      <div>
-        <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Pasto</label>
-        <select id="log-meal">
-          <option>Colazione</option><option>Pranzo</option><option selected>Cena</option><option>Spuntino</option>
-          <option>Pasto 1</option><option>Pasto 2</option><option>Pasto 3</option>
-          <option>Pasto 4</option><option>Pasto 5</option><option>Pasto 6</option><option>Pasto 7</option>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">&#x25BC; Oppure seleziona dal menu</label>
+        <select id="log-food-select" onchange="selectFromDropdown(this.value)">
+          <option value="">— seleziona —</option>
         </select>
       </div>
-      <button class="btn btn-accent" onclick="addToLog()" style="height:38px;padding:0 16px;white-space:nowrap;">+ Aggiungi</button>
-    </div>
-
-    <!-- unit mode (hidden until needed) -->
-    <div id="log-unit-wrap" style="display:none;margin-top:8px;">
-      <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Inserisci in</label>
-      <select id="log-unit-mode" onchange="updateLogUnitUI()" style="width:auto;">
-        <option value="g">grammi</option><option value="unit">unita'</option>
-      </select>
-    </div>
-    <div id="log-unit-hint" style="font-size:11px;color:var(--text3);margin-top:5px;display:none;"></div>
-  </div>
-
-  <!-- ACQUA -->
-  <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#0a1628,#0d2040);border-color:#1a3a6a;">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:22px;">&#x1F4A7;</span>
+      <div id="log-selected-preview" style="display:none;background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;color:var(--accent);margin-bottom:10px;font-weight:500;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:flex-end;">
         <div>
-          <div style="font-size:13px;font-weight:600;color:#4da6ff;">Acqua</div>
-          <div id="water-display" style="font-size:11px;color:var(--text3);margin-top:1px;"></div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;" id="log-qty-label">Quantita' (g)</label>
+          <input type="number" id="log-qty" value="100" min="1">
         </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Pasto</label>
+          <select id="log-meal">
+            <option>Colazione</option><option>Pranzo</option><option selected>Cena</option><option>Spuntino</option>
+            <option>Pasto 1</option><option>Pasto 2</option><option>Pasto 3</option>
+          </select>
+        </div>
+        <button class="btn btn-accent" onclick="addToLog()" style="height:38px;padding:0 16px;white-space:nowrap;">+ Aggiungi</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
-        <button onclick="addWater(0.1,'100ml')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:8px;padding:8px 4px;font-size:12px;cursor:pointer;font-weight:600;">+100ml</button>
-        <button onclick="addWater(0.25,'250ml')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:8px;padding:8px 4px;font-size:12px;cursor:pointer;font-weight:600;">+250ml</button>
-        <button onclick="addWater(0.5,'500ml')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:8px;padding:8px 4px;font-size:12px;cursor:pointer;font-weight:600;">+500ml</button>
-        <button onclick="addWater(0.2,'bicchiere')" style="background:#0a1a30;border:1px solid #1a3a6a;color:#4da6ff;border-radius:8px;padding:8px 4px;font-size:12px;cursor:pointer;font-weight:600;">+bicch.</button>
+      <div id="log-unit-wrap" style="display:none;margin-top:8px;">
+        <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Inserisci in</label>
+        <select id="log-unit-mode" onchange="updateLogUnitUI()" style="width:auto;">
+          <option value="g">grammi</option><option value="unit">unita'</option>
+        </select>
       </div>
-      <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px;margin-top:6px;">
-        <input type="number" id="water-custom" placeholder="ml personalizzato" style="font-size:12px;padding:6px 8px;border-color:#1a3a6a;" min="1" step="50">
-        <button onclick="addWaterCustom()" style="background:#1a3a6a;color:#4da6ff;border:none;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-weight:600;">+</button>
-        <button onclick="undoWater()" style="background:#1a2000;border:1px solid #332200;color:#ff9500;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;" title="Annulla ultima">&#x21A9;</button>
-        <button onclick="resetWater()" style="background:transparent;border:1px solid var(--border);color:var(--text3);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;" title="Reset">&#x2715;</button>
-      </div>
+      <div id="log-unit-hint" style="font-size:11px;color:var(--text3);margin-top:5px;display:none;"></div>
     </div>
-    <div id="water-bar-wrap" style="margin-top:10px;height:5px;background:#0a1a30;border-radius:3px;overflow:hidden;">
-      <div id="water-bar" style="height:100%;background:linear-gradient(90deg,#4da6ff,#14b8a6);border-radius:3px;transition:width .4s;width:0%;"></div>
+
+    <!-- LOG LIST -->
+    <div id="log-list"></div>
+
+    <!-- TOTALI -->
+    <div class="card" style="margin-top:14px;">
+      <div class="section-title">Totali giornalieri</div>
+      <div id="log-totals"></div>
     </div>
-    <div id="water-log-list" style="margin-top:8px;font-size:11px;color:var(--text3);"></div>
+
   </div>
-
-  <div id="log-list"></div>
-  <div class="card" style="margin-top:14px;"><div class="section-title">Totali giornalieri</div><div id="log-totals"></div></div>
 </div>
-
 <!-- ANDAMENTO -->
 <div class="page" id="page-andamento">
   <div class="page-header"><h2>Andamento</h2><p>Visualizza i tuoi progressi nel tempo</p></div>
@@ -1386,12 +1340,175 @@ function renderDashboard(){
   ].map(m=>{const pv=pct(tot[m.k],t[m.k]||1);return`<div class="vit-row"><span class="vit-name">${m.l}</span><div class="vit-bar"><div class="vit-fill" style="width:${pv}%;background:${m.c}"></div></div><span class="vit-val">${tot[m.k].toFixed(1)}/${t[m.k]||0}${m.u}</span></div>`;}).join('');
   const waterCur=+getWaterTotal(d).toFixed(3),waterTgt=t.water||2.5,waterPct=Math.min(100,Math.round((waterCur/waterTgt)*100));
   const waterCol=waterPct>=100?'#b5f542':waterPct>=70?'#14b8a6':waterPct>=40?'#4da6ff':'#555';
-  const dwEl=document.getElementById('dash-water-display'),dwBar=document.getElementById('dash-water-bar');
-  if(dwEl){dwEl.textContent=waterCur.toFixed(2)+' L di '+waterTgt+' L — '+waterPct+'%';dwEl.style.color=waterCol;}
-  if(dwBar)dwBar.style.width=waterPct+'%';
   renderWaterWidget(d);
 }
 
+function renderLog(){
+  populateLogSelect();
+  const date=document.getElementById('log-date').value||todayStr();
+  populateProfileSelects(date);
+  // sync log profile select to this date
+  const logSel=document.getElementById('log-profile-select');
+  if(logSel){const active=dateOverride[date];const jsDay=new Date(date+'T12:00:00').getDay();const dmap={0:6,1:0,2:1,3:2,4:3,5:4,6:5};const ourDay=dmap[jsDay];logSel.value=active||(dayProfileMap[ourDay]||'base');}
+  const dl=logs[date]||[];
+  const allMeals=['Colazione','Pranzo','Cena','Spuntino','Pasto 1','Pasto 2','Pasto 3','Pasto 4','Pasto 5','Pasto 6','Pasto 7'];
+  const ll=document.getElementById('log-list');ll.innerHTML='';
+  allMeals.forEach(meal=>{
+    const entries=dl.filter(e=>e.meal===meal);if(!entries.length)return;
+    const sec=document.createElement('div');sec.style.marginBottom='14px';
+    sec.innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.8px;">${meal}</div>`;
+    entries.forEach(e=>{
+      const ri=dl.indexOf(e);
+      const name=e.type==='food'?(foods.find(f=>f.id===e.foodId)||{name:'?'}).name:(recipes.find(r=>r.id===e.recipeId)||{name:'?'}).name;
+      const n=e.type==='food'?calcN(e.foodId,e.qty):calcRN(e.recipeId,e.qty);
+      const div=document.createElement('div');div.className='log-entry';
+      div.innerHTML=`<span class="lname">${name}</span><span class="lmac">${e.displayLabel||e.qty+'g'} &middot; <strong>${n?Math.round(n.kcal):0}</strong>kcal &middot; P:${n?n.prot.toFixed(1):0}g &middot; C:${n?n.carb.toFixed(1):0}g &middot; G:${n?n.fat.toFixed(1):0}g</span><span class="ldel" onclick="removeLog('${date}',${ri})">&times;</span>`;
+      sec.appendChild(div);
+    });ll.appendChild(sec);
+  });
+  if(!dl.length)ll.innerHTML='<p style="color:var(--text3);font-size:13px;text-align:center;padding:28px 0;">Nessun alimento registrato — cerca e aggiungi sopra!</p>';
+  renderWaterWidget(date);
+  const tot=sumDay(date),t=getTargetForDate(date);
+  const tName=t.name||'Target base';
+  document.getElementById('log-totals').innerHTML=`<div style="margin-bottom:8px;font-size:11px;color:var(--text2);">Profilo attivo: <strong style="color:var(--accent)">${tName}</strong>${t.desc?' — '+t.desc:''}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${[
+    {l:'Calorie',v:Math.round(tot.kcal),tgt:t.kcal,u:'kcal',c:'#b5f542'},{l:'Proteine',v:tot.prot.toFixed(1),tgt:t.protein,u:'g',c:'#4da6ff'},
+    {l:'Carboidrati',v:tot.carb.toFixed(1),tgt:t.carbs,u:'g',c:'#ff9500'},{l:'Grassi',v:tot.fat.toFixed(1),tgt:t.fat,u:'g',c:'#a855f7'},
+    {l:'Fibre',v:tot.fiber.toFixed(1),tgt:t.fiber,u:'g',c:'#b5f542'},{l:'Omega-3',v:tot.omega3.toFixed(1),tgt:t.omega3,u:'g',c:'#14b8a6'},
+    {l:'Vit. D',v:tot.vitD.toFixed(1),tgt:t.vitD,u:'ug',c:'#4da6ff'},{l:'Ferro',v:tot.iron.toFixed(1),tgt:t.iron,u:'mg',c:'#ff9500'},
+  ].map(x=>{const p2=pct(x.v,x.tgt);return`<div class="card-sm"><div style="font-size:10px;color:var(--text3);margin-bottom:3px;">${x.l}</div><div style="font-size:16px;font-weight:700;color:${x.c}">${x.v}<span style="font-size:10px;font-weight:400;color:var(--text3);margin-left:2px">${x.u}</span></div><div style="font-size:10px;color:var(--text3);">/${x.tgt}${x.u} &middot; ${p2}%</div><div style="height:3px;background:var(--border2);border-radius:2px;margin-top:5px;"><div style="height:100%;width:${p2}%;background:${x.c};border-radius:2px;"></div></div></div>`;}).join('')}</div>`;
+}
+
+function addToLog(){
+  if(!logSelectedItem){toast('Seleziona un alimento o ricetta');return;}
+  const date=document.getElementById('log-date').value||todayStr();
+  let qty=parseFloat(document.getElementById('log-qty').value)||100;
+  const meal=document.getElementById('log-meal').value;
+  let displayLabel=null;
+  if(logSelectedItem.type==='food'&&document.getElementById('log-unit-mode').value==='unit'){
+    const f=foods.find(x=>x.id===logSelectedItem.id);
+    if(f&&f.unitWeight){displayLabel=qty+(qty===1?' '+f.unitName:' '+f.unitName+'i');qty=+(qty*f.unitWeight).toFixed(1);}
+  }
+  const entry={meal,qty,type:logSelectedItem.type,displayLabel};
+  if(logSelectedItem.type==='food')entry.foodId=logSelectedItem.id;else entry.recipeId=logSelectedItem.id;
+  if(!logs[date])logs[date]=[];logs[date].push(entry);W('pz2_logs',logs);
+  logSelectedItem=null;document.getElementById('log-search').value='';document.getElementById('log-qty').value=100;
+  document.getElementById('log-selected-preview').style.display='none';document.getElementById('log-unit-wrap').style.display='none';document.getElementById('log-unit-hint').style.display='none';document.getElementById('log-unit-mode').value='g';
+  renderLog();toast('Aggiunto al log!');
+}
+
+function populateLogSelect(){
+  const sel=document.getElementById('log-food-select');
+  sel.innerHTML='<option value="">— menu a tendina —</option>';
+  const fg=document.createElement('optgroup');fg.label='Alimenti';
+  [...foods].sort((a,b)=>a.name.localeCompare(b.name,'it')).forEach(f=>{const o=document.createElement('option');o.value='food:'+f.id;o.textContent=f.name+' ('+f.cat+')';fg.appendChild(o);});
+  sel.appendChild(fg);
+  const rg=document.createElement('optgroup');rg.label='Ricette';
+  recipes.forEach(r=>{const o=document.createElement('option');o.value='recipe:'+r.id;o.textContent=r.name;rg.appendChild(o);});
+  sel.appendChild(rg);
+}
+
+
+function filterLogSearch(){
+  const q=(document.getElementById('log-search').value||'').toLowerCase().trim();
+  const dd=document.getElementById('log-search-dropdown');
+  if(!q){dd.style.display='none';return;}
+  const res=[];
+  foods.sort((a,b)=>a.name.localeCompare(b.name,'it')).forEach(f=>{if(f.name.toLowerCase().includes(q))res.push({type:'food',id:f.id,name:f.name,sub:f.cat});});
+  recipes.forEach(r=>{if(r.name.toLowerCase().includes(q))res.push({type:'recipe',id:r.id,name:r.name,sub:'ricetta'});});
+  if(!res.length){dd.style.display='none';return;}
+  dd.style.display='block';
+  dd.innerHTML=res.slice(0,12).map(r=>`<div onclick="selectLogItem('${r.type}','${r.id}')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px;transition:background .1s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''"><strong>${r.name}</strong> <span style="color:var(--text3);font-size:11px;">${r.sub}</span></div>`).join('');
+}
+
+function selectLogItem(type,id){
+  logSelectedItem={type,id};
+  const name=type==='food'?(foods.find(f=>f.id===id)||{}).name:(recipes.find(r=>r.id===id)||{}).name;
+  document.getElementById('log-search').value=name;
+  document.getElementById('log-search-dropdown').style.display='none';
+  document.getElementById('log-selected-preview').textContent='Selezionato: '+name;
+  document.getElementById('log-selected-preview').style.display='block';
+  updateLogUnitUI();
+}
+
+function selectFromDropdown(val){
+  if(!val)return;
+  const[type,id]=val.split(':');
+  selectLogItem(type,id);
+  document.getElementById('log-food-select').value='';
+}
+
+
+function updateLogUnitUI(){
+  const wrap=document.getElementById('log-unit-wrap'),hint=document.getElementById('log-unit-hint'),lbl=document.getElementById('log-qty-label');
+  if(!logSelectedItem||logSelectedItem.type!=='food'){wrap.style.display='none';hint.style.display='none';lbl.textContent="Quantita' (g)";return;}
+  const f=foods.find(x=>x.id===logSelectedItem.id);
+  if(f&&f.unitName&&f.unitWeight){
+    wrap.style.display='block';
+    const mode=document.getElementById('log-unit-mode').value;
+    lbl.textContent=mode==='unit'?'N. '+f.unitName:"Quantita' (g)";
+    hint.textContent=mode==='unit'?'1 '+f.unitName+' = '+f.unitWeight+'g':"Seleziona 'unita'' per inserire in n. di "+f.unitName;
+    hint.style.display='block';
+  } else {wrap.style.display='none';hint.style.display='none';lbl.textContent="Quantita' (g)";}
+}
+
+function addWater(liters,label){
+  const d=getLogDate();
+  const entries=getWaterEntries(d);
+  entries.push({liters:+liters.toFixed(3),label:label||Math.round(liters*1000)+'ml',ts:Date.now()});
+  waterLogs[d]=entries;W('pz2_water',waterLogs);renderWaterWidget(d);
+}
+
+function undoWater(){
+  const d=getLogDate();const entries=getWaterEntries(d);
+  if(!entries.length){toast('Nessuna aggiunta da annullare');return;}
+  const last=entries.pop();waterLogs[d]=entries;W('pz2_water',waterLogs);renderWaterWidget(d);toast('Rimosso: '+last.label);
+}
+
+function resetWater(){const d=getLogDate();waterLogs[d]=[];W('pz2_water',waterLogs);renderWaterWidget(d);}
+
+function addWaterCustom(){const ml=parseFloat(document.getElementById('water-custom').value)||0;if(ml<=0)return;addWater(ml/1000,ml+'ml');document.getElementById('water-custom').value='';}
+
+function renderWaterWidget(dateStr){
+  const entries=getWaterEntries(dateStr);
+  const cur=+entries.reduce((s,e)=>s+e.liters,0).toFixed(3);
+  const t=getTargetForDate(dateStr);
+  const tgt=t.water||2.5;
+  const pct2=Math.min(100,Math.round((cur/tgt)*100));
+  const col=pct2>=100?'#b5f542':pct2>=70?'#14b8a6':pct2>=40?'#4da6ff':'#555';
+  const wd=document.getElementById('water-display');if(wd){wd.textContent=cur.toFixed(2)+' L di '+tgt+' L — '+pct2+'%';wd.style.color=col;}
+  const wb=document.getElementById('water-bar');if(wb)wb.style.width=pct2+'%';
+  const wl=document.getElementById('water-log-list');
+  if(wl){
+    if(entries.length===0){wl.innerHTML='';return;}
+    wl.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;">'+entries.map((e,i)=>`<span style="background:#0a1a30;border:1px solid #1a3a6a;border-radius:4px;padding:2px 7px;font-size:10px;color:#4da6ff;cursor:pointer;" title="Clicca per rimuovere" onclick="removeWaterEntry('${dateStr}',${i})">${e.label} ×</span>`).join('')+'</div>';
+  }
+  // Update alcohol badge
+  const dayLog=logs[dateStr]||[];
+  let totalAlcol=0;
+  dayLog.forEach(e=>{
+    let n=null;
+    if(e.type==='drink')n=calcDrinkN(e.drinkId,e.qty);
+    else if(e.type==='food')n=calcN(e.foodId,e.qty);
+    if(n&&n.alcol)totalAlcol+=n.alcol;
+  });
+  const ab=document.getElementById('alcol-badge');
+  const ad=document.getElementById('alcol-display');
+  if(ab&&ad){
+    if(totalAlcol>0){ab.style.display='inline-block';ad.textContent=totalAlcol.toFixed(1)+'g';}
+    else ab.style.display='none';
+  }
+}
+
+
+function removeWaterEntry(d,idx){
+  const entries=getWaterEntries(d);entries.splice(idx,1);waterLogs[d]=entries;W('pz2_water',waterLogs);renderWaterWidget(d);
+}
+
+function getWaterTotal(d){return getWaterEntries(d).reduce((s,e)=>s+e.liters,0);}
+
+function getWaterEntries(d){const v=waterLogs[d];if(!v)return[];if(Array.isArray(v))return v;return [{liters:v,label:'storico',ts:0}];}
+
+function getLogDate(){return document.getElementById('log-date').value||todayStr();}
 function removeLog(date,idx){logs[date].splice(idx,1);W('pz2_logs',logs);renderLog();}
 function setLogToday(){document.getElementById('log-date').value=todayStr();renderLog();}
 function shiftDay(d){const cur=document.getElementById('log-date').value||todayStr();const dt=new Date(cur+'T12:00:00');dt.setDate(dt.getDate()+d);document.getElementById('log-date').value=dt.toISOString().split('T')[0];renderLog();}
@@ -1648,6 +1765,8 @@ function saveRecipe(){
 }
 
 function renderWeek(){
+  // Auto-restore default week if empty
+  if(!weeks||weeks.length===0){weeks=JSON.parse(JSON.stringify(DWKS));W('pz2_weeks',weeks);}
   const today=new Date();const dmap={1:0,2:1,3:2,4:3,5:4,6:5,0:6};const todayDayIdx=dmap[today.getDay()];
   const colA='#1a1a1a';const colB='#141920';const txtA='#5588cc';const txtB='#7755aa';
   const isGroupA=di=>[0,2,4,6].includes(di);
@@ -2383,6 +2502,115 @@ function renderBackupPage(){
     const allData=JSON.stringify({logs:logs,foods:foods,recipes:recipes});
     bi.textContent='Dimensione stimata backup: '+(allData.length/1024).toFixed(0)+'KB';
   }
+}
+
+
+function setChartPeriod(p,el){chartPeriod=p;el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderAndamento();}
+
+function setChartMetric(m,el){chartMetric=m;el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderAndamento();}
+
+
+function renderAndamento(){
+  const today=new Date();
+  const tgt={kcal:targets.kcal,prot:targets.protein,carb:targets.carbs,fat:targets.fat}[chartMetric]||targets.kcal;
+  let labels=[],vals=[],colors=[];
+  let days=[];
+  if(chartPeriod==='week'){for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({type:'day',date:d});}}
+  else if(chartPeriod==='month'){for(let i=29;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({type:'day',date:d});}}
+  else{for(let i=11;i>=0;i--){const d=new Date(today);d.setMonth(d.getMonth()-i);d.setDate(1);days.push({type:'month',date:d});}}
+  let hitCount=0,totalDays=0;
+  days.forEach(item=>{
+    let val=0;
+    if(item.type==='month'){
+      const y=item.date.getFullYear(),m=item.date.getMonth();
+      const dim=new Date(y,m+1,0).getDate();let sum=0,cnt=0;
+      for(let dd=1;dd<=dim;dd++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');if((logs[k]||[]).length){const s=sumDay(k);sum+=s[chartMetric==='kcal'?'kcal':chartMetric];cnt++;}}
+      val=cnt?Math.round(sum/cnt):0;
+      labels.push(item.date.toLocaleDateString('it',{month:'short'}));
+    } else {
+      const k=item.date.toISOString().split('T')[0];
+      val=Math.round(sumDay(k)[chartMetric==='kcal'?'kcal':chartMetric]);
+      labels.push(item.date.toLocaleDateString('it',{weekday:chartPeriod==='week'?'short':undefined,day:'numeric',month:chartPeriod==='month'?'numeric':undefined}).replace(',',''));
+    }
+    vals.push(val);
+    const r=tgt>0?val/tgt:0;
+    colors.push(r>=0.9?'#b5f542':r>=0.7?'#ffdd00':r>=0.5?'#ff9500':'#ff4d4d');
+    if(val>0){totalDays++;if(r>=0.9)hitCount++;}
+  });
+  const canvas=document.getElementById('progressChart');
+  const ctx=canvas.getContext('2d');
+  const W2=canvas.parentElement.offsetWidth-32||600,H=180;
+  canvas.width=W2;canvas.height=H;ctx.clearRect(0,0,W2,H);
+  const n=vals.length,barW=Math.max(4,(W2-60)/n-6),step=(W2-60)/n;
+  const maxV=Math.max(tgt*1.2,...vals,1);
+  const tgtY=H-30-(tgt/maxV)*(H-50);
+  ctx.setLineDash([4,4]);ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(40,tgtY);ctx.lineTo(W2-5,tgtY);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#444';ctx.font='9px sans-serif';ctx.fillText('target',W2-44,tgtY-3);
+  vals.forEach((v,i)=>{
+    const x=40+i*step+(step-barW)/2,barH=(v/maxV)*(H-50),y=H-30-barH;
+    ctx.fillStyle=colors[i]+'22';ctx.fillRect(x,y,barW,barH);
+    ctx.fillStyle=colors[i];ctx.fillRect(x,y,barW,3);
+    ctx.fillStyle='#444';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(labels[i],x+barW/2,H-14);
+    if(v>0){ctx.fillStyle=colors[i];ctx.fillText(v,x+barW/2,y-4);}
+  });
+  ctx.fillStyle='#2a2a2a';ctx.fillRect(38,0,1,H-28);
+  const rate=totalDays>0?Math.round((hitCount/totalDays)*100):0;
+  document.getElementById('andamento-summary').innerHTML=`<div class="grid-3"><div class="card-sm" style="text-align:center;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;">Giorni con log</div><div style="font-size:22px;font-weight:700;color:var(--accent)">${totalDays}</div></div><div class="card-sm" style="text-align:center;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;">Obiettivo raggiunto</div><div style="font-size:22px;font-weight:700;color:${rate>=80?'#b5f542':rate>=50?'#ff9500':'#ff4d4d'}">${hitCount} <span style="font-size:13px;font-weight:400;">gg</span></div></div><div class="card-sm" style="text-align:center;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;">Tasso successo</div><div style="font-size:22px;font-weight:700;color:${rate>=80?'#b5f542':rate>=50?'#ff9500':'#ff4d4d'}">${rate}%</div></div></div><div style="margin-top:10px;display:flex;gap:12px;font-size:11px;color:var(--text3);"><span><span style="display:inline-block;width:9px;height:9px;background:#b5f542;border-radius:2px;margin-right:3px;"></span>&ge;90%</span><span><span style="display:inline-block;width:9px;height:9px;background:#ffdd00;border-radius:2px;margin-right:3px;"></span>70-89%</span><span><span style="display:inline-block;width:9px;height:9px;background:#ff9500;border-radius:2px;margin-right:3px;"></span>50-69%</span><span><span style="display:inline-block;width:9px;height:9px;background:#ff4d4d;border-radius:2px;margin-right:3px;"></span>&lt;50%</span></div>`;
+}
+
+
+function showAndamentoDayDetail(dateStr){
+  const dt=new Date(dateStr+'T12:00:00');
+  const dayNames=['Domenica','Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato'];
+  const months=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+  const el=document.getElementById('andamento-detail-date');
+  if(el)el.textContent=dayNames[dt.getDay()]+' '+dt.getDate()+' '+months[dt.getMonth()]+' '+dt.getFullYear();
+  const t=getTargetForDate(dateStr);
+  const pe=document.getElementById('andamento-detail-profile');
+  if(pe)pe.textContent='Profilo: '+(t.name||'Target base');
+  const tot=sumDay(dateStr);
+  const water=getWaterTotal(dateStr);
+  const mb=document.getElementById('andamento-detail-macros');
+  if(mb){
+    mb.innerHTML=[
+      {l:'Calorie',v:Math.round(tot.kcal),u:'kcal',c:'#b5f542',tgt:t.kcal},
+      {l:'Proteine',v:tot.prot.toFixed(1),u:'g',c:'#4da6ff',tgt:t.protein},
+      {l:'Carboidrati',v:tot.carb.toFixed(1),u:'g',c:'#ff9500',tgt:t.carbs},
+      {l:'Grassi',v:tot.fat.toFixed(1),u:'g',c:'#a855f7',tgt:t.fat},
+      {l:'Fibre',v:tot.fiber.toFixed(1),u:'g',c:'#14b8a6',tgt:t.fiber},
+      {l:'Acqua',v:water.toFixed(2),u:'L',c:'#4da6ff',tgt:t.water},
+    ].map(x=>{const p=pct(parseFloat(x.v),x.tgt);return `<span class="nut-chip" style="font-size:12px;padding:4px 10px;">${x.l}: <strong style="color:${x.c}">${x.v}${x.u}</strong> <span style="color:var(--text3);">(${p}%)</span></span>`;}).join('');
+  }
+  const lb=document.getElementById('andamento-detail-log');
+  if(lb){
+    const dl=logs[dateStr]||[];
+    if(!dl.length){lb.innerHTML='<p style="color:var(--text3);font-size:13px;">Nessun alimento registrato.</p>';}
+    else{
+      const meals=['Colazione','Pranzo','Cena','Spuntino','Pasto 1','Pasto 2','Pasto 3'];
+      let html='';
+      meals.forEach(meal=>{
+        const entries=dl.filter(e=>e.meal===meal);
+        if(!entries.length)return;
+        html+=`<div style="font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-top:10px;margin-bottom:4px;">${meal}</div>`;
+        entries.forEach(e=>{
+          let name='?',n=null,unit='g';
+          if(e.type==='food'){name=(foods.find(f=>f.id===e.foodId)||{name:'?'}).name;n=calcN(e.foodId,e.qty);}
+          else if(e.type==='drink'){name=(drinks.find(d=>d.id===e.drinkId)||{name:'?'}).name;unit='ml';n=calcDrinkN(e.drinkId,e.qty);}
+          else{name=(recipes.find(r=>r.id===e.recipeId)||{name:'?'}).name;n=calcRN(e.recipeId,e.qty);}
+          html+=`<div class="log-entry" style="pointer-events:none;"><span class="lname">${name}</span><span class="lmac">${e.displayLabel||e.qty+unit} &middot; <strong>${n?Math.round(n.kcal):0}</strong>kcal</span></div>`;
+        });
+      });
+      lb.innerHTML=html;
+    }
+  }
+  const det=document.getElementById('andamento-day-detail');
+  if(det){det.style.display='block';det.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+function closeAndamentoDetail(){
+  const det=document.getElementById('andamento-day-detail');
+  if(det)det.style.display='none';
 }
 
 function init(){
